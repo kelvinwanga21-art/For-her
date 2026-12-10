@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Us 💕</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* ================= BACKGROUND SLIDESHOW ================= */
+    #bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      background: #000;
+    }
+    #bg .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 1.5s ease-in-out;
+      object-fit: cover;
+      width: 100%;
+      height: 100%;
+    }
+    #bg .slide.active { opacity: 1; }
+
+    /* Gradient overlay so text stays readable over bright media */
+    #overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.40), rgba(0,0,0,0.65));
+    }
+
+    /* ================= PAGE LAYOUT ================= */
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: 'Georgia', serif;
+      color: #fff;
+      padding: 4rem 1.4rem 8rem;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 680px;
+      margin-block: auto;
+      text-align: center;
+    }
+
+    /* ================= HEADING + COUNTER ================= */
+    h1 {
+      font-size: clamp(1.3rem, 4.5vw, 2rem);
+      margin-bottom: 1rem;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.7);
+    }
+    .counter {
+      font-size: clamp(3rem, 14vw, 6rem);
+      font-weight: bold;
+      line-height: 1;
+      color: #ffd6e0;
+      text-shadow: 0 4px 24px rgba(0,0,0,0.75);
+    }
+    .label {
+      font-size: 1rem;
+      margin-top: 0.4rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+    .since {
+      margin-top: 1.8rem;
+      font-style: italic;
+      opacity: 0.9;
+    }
+    .heart {
+      font-size: 1.8rem;
+      animation: beat 1.2s infinite;
+      display: inline-block;
+      margin-bottom: 0.5rem;
+    }
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.25); }
+    }
+
+    /* ================= THE LETTER ================= */
+    .letter {
+      margin-top: 3rem;
+      text-align: left;
+      font-size: clamp(1rem, 2.5vw, 1.12rem);
+      line-height: 1.85;
+      text-shadow: 0 2px 14px rgba(0,0,0,0.85);
+      opacity: 0;
+      animation: letterIn 1.8s ease forwards;
+      animation-delay: 1s;
+    }
+    .letter p { margin-bottom: 1.4em; }
+    .letter p:last-child { margin-bottom: 0; }
+
+    /* Soft divider between movements of the letter */
+    .divider {
+      text-align: center;
+      opacity: 0.55;
+      font-size: 0.9rem;
+      letter-spacing: 6px;
+      margin: 0.4em 0 1.6em;
+    }
+
+    /* Handwritten signature */
+    .signature {
+      margin-top: 2.2rem;
+      text-align: center;
+      font-family: 'Caveat', cursive;
+      font-size: clamp(1.5rem, 4vw, 1.9rem);
+      color: #ffd6e0;
+      text-shadow: 0 2px 14px rgba(0,0,0,0.8);
+    }
+
+    @keyframes letterIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= MUSIC BUTTON ================= */
+    #music-btn {
+      position: fixed;
+      bottom: 1.4rem;
+      right: 1.4rem;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.1rem;
+      border: none;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+      transition: background 0.25s, transform 0.15s;
+    }
+    #music-btn:hover { background: rgba(255,255,255,0.30); }
+    #music-btn:active { transform: scale(0.96); }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 4px 20px rgba(0,0,0,0.4), 0 0 0 0 rgba(255,214,224,0.6); }
+      50%      { box-shadow: 0 4px 20px rgba(0,0,0,0.4), 0 0 0 14px rgba(255,214,224,0); }
+    }
+    #music-btn.hint { animation: pulse 2s infinite; }
+
+    /* Respect users who prefer reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .heart, #music-btn.hint { animation: none; }
+      #bg .slide { transition: none; }
+      .letter { animation: none; opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background slideshow -->
+  <div id="bg"></div>
+  <div id="overlay"></div>
+
+  <div class="wrap">
+    <div class="heart">❤️</div>
+    <h1>We've been dating for</h1>
+    <div class="counter" id="days">…</div>
+    <div class="label">days</div>
+    <p class="since">since Valentine's Day, 2026</p>
+
+    <!-- ==================== YOUR LETTER ==================== -->
+    <div class="letter">
+
+      <p>
+        hey bunny bunny sthandwa sam, andiyazi noba ndiqale ngaphi yazi.
+      </p>
+
+      <p>
+        In this moment I'm going to attempt something that I haven't done in a long time,
+        which is to let my heart speak for itself.
+      </p>
+
+      <p class="divider">· · ·</p>
+
+      <p>
+        yazi mamthembu isixhosa sithi uthando aluboni, ngesingisi bathi love is blind,
+        imagine uthanda umntu ube ungamazi, ubone uthando seluvutha oko mlilo ongenocinywa
+        nanga manzi, uthando lwakho sthandwa sam lufudumele uba bekuya ngam ngeba ndiyakuba
+        ndiye nawe phesheya siyoqala impilo entsha, sikhe sibaleke abathakathi.
+      </p>
+
+      <p>
+        but hey, good things take time — like how it took me 21 years to finally find the
+        girl of my dreams, ungacinga ndiyadlala but ayipheli inyanga ndingaphuphanga ngawe
+        and every time ndivuka ndincumile coz that's the only place I can spend time with
+        you — emaphupheni.
+      </p>
+
+      <p>
+        but yeah man since today sigqiba 301 days kule relationship, I just wanna take this
+        time to moment to show you how much I love you and appreciate your presence in my
+        life sthandwa sam.
+      </p>
+
+      <p class="divider">· · ·</p>
+
+      <p>
+        Mamthembu ka Mvelase ndiyacela sthandwa sam marn, cela undenze indoda emadodeni,
+        bendicela ube ngowam kude kube ngunaphakade, koba klk nguwe iphakade lentliziyo yam,
+        intliziyo yan seyifumene ikhaya kuwe, cela sakhe ikhaya mna nawe abazali bethu
+        sibanike abazukulwana, cel uthathe isandla sam, simbambisane sihamba lendlela
+        ibubomi igcwele ameva ahlabayo.
+      </p>
+
+      <p>
+        ohhh yhini liwa lentliziyo yam, cela ungaze udlale ngentliziyo yam, ungaze udlale
+        ngobomi bam ngoba ngk busezandleni zakho and you know it.
+      </p>
+
+      <p>
+        ndiyakuthanda mamthembu ka mvelase owavel'eNyandeni yemikhonto yakwaMabaso, mvelase
+        ka guda ongawadl'amathibani angadl'amathibane indlala ngabe iwile. I love you so so
+        much sthandwa sam.
+      </p>
+
+      <!-- UPDATED SIGNATURE HERE -->
+      <p class="signature">— yours, always, nomnyamazana</p>
+
+    </div>
+    <!-- ================= END LETTER ==================== -->
+  </div>
+
+  <!-- Music -->
+  <button id="music-btn" class="hint" aria-label="Play our song">
+    <span class="icon">🎵</span><span id="music-label">Play our song</span>
+  </button>
+  <audio id="song" src="media/Ngiyakuthanda(256k).mp3" loop preload="auto"></audio>
+
+  <script>
+    /* ================= 1. YOUR MEDIA ================= */
+    const media = [
+      { type: 'image', src: 'media/IMG_20261209_122529.jpg' },
+      { type: 'video', src: 'media/VID_20261209_125232.mp4' },
+      { type: 'image', src: 'media/IMG_20261209_122756_152.webp' },
+      { type: 'video', src: 'media/VID_20261210-WA0053.mp4' },
+      { type: 'image', src: 'media/IMG_20261209_122953_249.webp' },
+      { type: 'image', src: 'media/IMG_20261209_123602.jpg' },
+      { type: 'video', src: 'media/VID_20261210-WA0054.mp4' },
+      { type: 'image', src: 'media/IMG_20261209_124553_629.webp' },
+      { type: 'image', src: 'media/IMG_20261209_124631_511.webp' },
+      { type: 'image', src: 'media/IMG_20261209_124849_891_edit_107106694285234.jpg' }
+    ];
+
+    /* ================= 2. BUILD SLIDES ================= */
+    const bg = document.getElementById('bg');
+    const slides = media.map((item, i) => {
+      let el;
+      if (item.type === 'video') {
+        el = document.createElement('video');
+        el.src = item.src;
+        el.muted = true;
+        el.loop = true;
+        el.playsInline = true;
+        el.setAttribute('muted', '');
+        el.setAttribute('playsinline', '');
+      } else {
+        el = document.createElement('img');
+        el.src = item.src;
+        el.alt = '';
+      }
+      el.classList.add('slide');
+      if (i === 0) el.classList.add('active');
+      bg.appendChild(el);
+      return el;
+    });
+
+    /* ================= 3. ROTATE SLIDES ================= */
+    const DISPLAY_MS = 6000; 
+    let current = 0;
+
+    function showNext() {
+      slides[current].classList.remove('active');
+      if (slides[current].tagName === 'VIDEO') slides[current].pause();
+
+      current = (current + 1) % slides.length;
+      const next = slides[current];
+      next.classList.add('active');
+
+      if (next.tagName === 'VIDEO') {
+        next.currentTime = 0;
+        next.play().catch(() => {});
+      }
+    }
+
+    if (slides[0].tagName === 'VIDEO') slides[0].play().catch(() => {});
+    setInterval(showNext, DISPLAY_MS);
+
+    /* ================= 4. MUSIC TOGGLE ================= */
+    const song = document.getElementById('song');
+    const btn = document.getElementById('music-btn');
+    const label = document.getElementById('music-label');
+    const icon = btn.querySelector('.icon');
+
+    btn.addEventListener('click', () => {
+      if (song.paused) {
+        song.volume = 0;
+        song.play().then(() => {
+          let v = 0;
+          const fade = setInterval(() => {
+            v = Math.min(v + 0.03, 0.6);
+            song.volume = v;
+            if (v >= 0.6) clearInterval(fade);
+          }, 70);
+        }).catch(() => {});
+        icon.textContent = '⏸';
+        label.textContent = 'Pause our song';
+        btn.classList.remove('hint');
+      } else {
+        song.pause();
+        icon.textContent = '🎵';
+        label.textContent = 'Play our song';
+      }
+    });
+
+    /* ================= 5. DAYS COUNTER ================= */
+    const start = new Date(2026, 1, 14);
+    const today = new Date();
+    const startDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+    const todayDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const days = Math.floor((todayDay - startDay) / 86400000) + 1;
+    document.getElementById('days').textContent = days.toLocaleString();
+  </script>
+</body>
+</html>
